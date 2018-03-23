@@ -1,0 +1,164 @@
+\documentclass[12pt]{report}
+
+\usepackage{times}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+\topmargin 0.0cm
+\oddsidemargin 0.2cm
+\textwidth 16cm 
+\textheight 21cm
+\footskip 1.0cm
+
+\setcounter{secnumdepth}{0}
+
+\renewcommand{\bibname}{References}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+
+\begin{document} 
+
+\tableofcontents
+
+\clearpage
+
+\section{Material and Methods}
+
+\subsection{Case cohort}
+
+This study was conducted in accordance with the Declaration of Helsinki. It was reviewed and approved by the human subjects Institutional Review Boards of the Dana-Farber Cancer Institute (Boston, MA), Brigham and Women's Hospital (Boston, MA), Broad Institute of Harvard and MIT (Boston, MA), Massachusetts General Hospital (Boston, MA), Seoul National University College of Medicine (Seoul, South Korea), and Vall d'Hebron University Hospital (Barcelona, Spain). Written informed consent for the study (including genetic analysis) was obtained from all participants.
+
+We identified 73 patients with brain metastases originating from a primary lung adenocarcinoma, whose brain metastasis and normal tissues were collected as part of standard clinical care between ?1998 and ?2012. In 3 of these cases, we collected additional samples including multiple brain metastases and primary tumor tissue. Board-certified neuropathologists (S. Santagata, ???) confirmed the histologic diagnoses and selected representative fresh-frozen or formalin-fixed paraffin-embedded (FFPE) that had an estimated purity of $\ge 40$%.
+
+\subsection{Control cohort and matching}
+
+We identified 503 unique patients with primary lung adenocarcinoma tumor sample and matched normal sample that were sequenced at the Broad Institute as part of The Cancer Genome Atlas (TCGA) project \cite{tcga-luad14}. These patients were matched to the brain metastasis case cohort using the coarsened exact matching method \cite{iacus12}, as implemented in the Matchit R package (v3.0) \cite{ho11}. The covariates being matched between the case and control cohorts including ancestry, biological sex, and smoking exposure, all of which have previously been associated with differences in EGFR mutation frequency \cite{heon12,takamochi13,midha15,soh15,zhang16,tseng17} and may conceivably confound estimation of driver mutation frequency. A total of 464 patients had non-zero matching weights.
+
+Although brain metastasis follow-up was not available in the control cohort, the incidence of brain metastasis in control was estimated to be 30\% (credible interval 10--61\%) using a mixed-effect meta-analysis binomial regression accounting for immunohistological subtype, TNM stage, \emph{EGFR} mutation status, race, smoking status, gender, and age under an errors-in-variables model to allow for missing or uncertain data. Accounting for this event incidence in the TCGA-LUAD control cohort, this study has 89\% power to detect a significant difference in mutation frequencies between our case ($n_1 = 73$) and control cohorts ($n_0 = 464$) for mutations that occur in $\ge 20$\% of cases and $\le 1$\% in true controls with zero event incidence. Further, this study has 53\% power to detect frequency differences for mutations occurring in $\ge 10$\% of cases.
+
+\subsection{Sample preparation}
+
+DNA was extracted from tissue shavings of frozen tissue, three to five 1 mm core punch biopsies (Miltex, \#33-31AA-P/25) from FFPE tissue, or buffy coat preparations of matched blood using standard techniques (QIAGEN, Valencia, CA), followed by quantification using PicoGreen dye (Invitrogen, Carlsbad, CA). Mass spectrometric genotyping with an established 48-SNP panel was used to ascertain the identity of tumor-normal pairs (Sequenom, San Diego, CA) \cite{demichelis08}. The possibility of sample cross-contamination was assessed using ConTest \cite{cibulskis11}.
+
+\subsection{Whole-exome Sequencing}
+
+We performed whole-exome sequencing of extracted DNA as per manufacturer's instructions on Illumina HiSeq or Genome Analyzer IIX platforms to a median target coverage of 95X at the Broad Institute and the Center for Cancer Genome Discovery (CCGD), Dana-Farber Cancer Institute. At the Broad Institute, libraries underwent exome enrichment using the Agilent SureSelect hybrid capture kit (Whole Exome v1.1 Agilent, Santa Clara, CA) or the Nextera Rapid Capture Exome v1 (Illumina, San Diego, CA), followed sequencing using 76 bp paired-end reads on Illumina HiSeq 2000 or GA-IIX. At CCGD, libraries were enriched using Agilent SureSelect hybrid capture kit (Whole Exome v2) and sequenced using 100 pair-end reads on Illumina HiSeq 2500. Details of whole-exome library construction have been detailed elsewhere \cite{brastianos15}. 
+
+Quality control metrics, including error rates, percentage of passing filter readers, and total bases sequenced, were used to characterize process performance before downstream analysis. The Illumina pipeline generates data files (BAM files) containing unaligned read sequences and quality scores. The data files from all sources were harmonized and processed by common Picard data processing pipelines to yield BAM files containing aligned reads with re-calibrated base quality scores \cite{mckenna10,picard}.
+
+Read pairs were aligned to the GRCh37 (hg19) reference sequence using the Burrows-Wheeler Aligner \cite{bwa-li09}, and sample reads were de-multiplexed using Picard \cite{picard}. Aligned reads were sorted and marked for duplicates using Samtools \cite{samtools-li09} and Picard. Base quality scores were re-calibrated using the Genome Analysis Toolkit (GATK) \cite{mckenna10}. All tumor-normal pairs passed quality control pipelines that test for sample swaps (by matching SNP genotypes of samples from the same patient), mis-annotations (by looking for discrepancies, such as reported gender and genetically inferred sex), cross-sample contamination \cite{cibulskis11}. All included samples must also have total somatic mutation covered bases $> 10 \times 10^6$.
+
+All data have been deposited in dbGaP with accession number phs000730.v1.p1.
+
+\subsection{Genetic ancestry inference}
+
+The genetic ancestry of each patient was inferred by analyzing germline genotypes at common autosomal SNP sites (minor allele frequency $ge 0.01$ for any genetic population) reported in the Exome Aggregation Consortium (ExAC) \cite{exac}. The germline SNP genotypes were extracted from the output of MuTect, excluding flagged artifacts. Using the germline genotype, the sample was classified into one of seven ExAC genetic ancestries (AFR, Afrian or African American; AMR, Latino; EAS, East Asian; FIN, Finnish; NFE, Non-Finnish European; SAS, South Asian; OTH, Other) using a Bayesian classifier parameterized by the genotype frequencies of each ExAC population.
+
+Given the genotype vector $x \in \{ \text{aa}, \text{Aa}, \text{AA} \}^J$, the genetic ancestry $y$ of an individual is predicted by
+$$
+\hat{y} = \text{argmax}_y \; p \left( x \mid y \right) \; p \left( y \right) 
+$$
+where $p(y)$ is the frequency distribution of ExAC populations, and 
+$$
+p (x \mid y) = \prod_j p \left( x_j \mid y \right)
+$$
+assuming conditional independence of SNP sites. For each SNP locus $j$, $p (x_j \mid y)$ is defined by the frequencies of genotypes $\theta^y_j$ observed at locus $j$ in population $y$ of ExAC:
+
+\begin{align*}
+x_j \mid y &\sim Multinomial(\theta^y_j) \\
+\theta^y_j &\sim Dirichlet(\alpha)
+\end{align*}
+
+where $\alpha = (1 \ldots 1)$.
+
+\subsection{Genetic sex identification}
+
+Exome SNP sites on chrX and chrY were obtained from the Exome Sequencing Project \cite{esp}. The genotypes of germline samples at these SNP sites were called using Samtools (v1.3.1) \cite{samtools-li09} \code{mpileup} and \code{bcftools call}, and two summary statistics for each sample were derived: $p_X$, proportion of reads mapping to chrX over reads mapping to chrX or chrY; and $p_{hetX}$, proportion of heterozygous SNP sites on chrX. K-means clustering ($k = 2$) was performed using the features $p_X$ and $p_{hetX}$, together with seed samples of known sex. Each cluster was assigned a class/sex based on the majority label of its seeds, and each sample with unknown sex was assigned the class/sex of its cluster. 
+
+\subsection{Somatic mutation calling}
+
+Somatic single-nucleotide variants (SNVs) were called using MuTect \cite{cibulskis13}, and short insertions/deletions (indels) were called using Strelka \cite{saunders12}.
+
+Artifact errors caused by oxidation of guanines during sample preparation were removed by an oxoG filter, which identifies SNVs consistent with oxoG damage (G$>$T on the first read of a read-pair or C$>$A on the second read) \cite{costello13}. First, the extent of global oxidation error rate was quantified using Picard \code{CollectOxoGArtifacts}. The expected number of oxidation events was then estimated; if no oxidation event was expected, no filtering was done. Otherwise, for each G$>$T or C$>$A variant, reads supporting the alternative allele were extracted from the BAM file. Let $X$ be a random variable representing number of reads whose orientations are consistent with oxoG damage and $x$ its realization. Given $n$ the total number of alternative supporting reads for a variant, we calculate the p-value $P(X < x | H_0) = \text{BinomialCdf}(x, n, \tau)$ to test the hypothesis $H_0$ that the variant is an oxoG artifact causing orientation imbalance ($\tau = 0.96$). Adjusting for multiple testing across all candidate variants by the Benjamini-Hochberg method, we only accept variants with $q < 0.01$, which are significantly inconsistent with oxoG damage.
+
+A similar filter was used to remove likely FFPE artifacts, which also cause read orientation imbalance. This filter targets C$>$T on the first read and G$>$A on the second.
+
+Spurious calls due to mis-alignment or sequence ambiguity were removed by re-assessing global alignment quality using BLAT \cite{kent02}. For each variant, alternative allele supporting reads were extracted from the BAM file using the htslib C library (v1.2.1) \cite{htslib} directly. Each supporting read was re-aligned using BLAT (v35), and if fewer than 65\% of the reads realign to the same locus by the top hit, the variant was removed.
+
+Mutations were also filtered according to a reference blacklist: germline mutations reported in ExAC \cite{exac} at a population minor allele frequency $> 0.05$ or any mutation failing quality control in ExAC.
+
+The variants were annotated using Oncotator \cite{oncotator} as previously described \cite{brastianos15}.
+
+\subsection{Copy-number analysis}
+
+To get the raw copy-number estimates across the genome of each sample, the number of read pairs mapping to each exome target region (padded by 250 bp) were extracted from the BAM file. Next, the raw estimates were normalized against coverage obtained from a panel of diploid normal samples. The resulting total copy-ratio profiles were then segmented using the circular binary segmentation algorithm \cite{olshen04}. Subsequently, allele-specific copy-number was estimated by examining read counts of alternative and reference alleles at germline heterzygous SNP sites identified by MuTect and restricted to those reported in UCSC Genome Browser table snp146Common, subject to:
+
+\begin{verbatim}
+select * from snp146Common
+  where class = 'single'
+    and valid <> 'unknown'
+    and except = ''
+    and locType = 'exact'
+    and alleleFreqCount = 2
+    and submitterCount >= 2
+    and not bitfields like 'clinically-assoc';
+\end{verbatim}
+
+These counts were used to infer allele-specific copy-ratios as previously described \cite{brastianos15}, serving as input into ABSOLUTE (v1.4) \cite{carter12}, which jointly estimated the fraction of cancer cells, cancer ploidy, and absolute allelic copy-numbers.
+
+\subsection{SNV and indel mutant driver analysis}
+
+MutSig2CV \cite{lawrence13}
+
+\subsection{Copy-number aberrant driver analysis}
+
+Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. In order to account for confounding covariates, the segment profiles of control samples were multiplied by matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. 
+
+Gaussian Process
+Two step differential region detection \cite{korthauer18}.
+
+\subsection{Phylogenetic analysis}
+
+Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as exclusive to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
+
+\subsection{Statistical analysis}
+
+All statistical analyses were conducted in the R environment (v3.2.3). Weighted logistic regression for the comparison of mutation frequencies was performed using the \code{glm} function with the quasibinomial model family, logistic link function, and coarsened exact matching weights as input weights in order to control for confounding covariates. Confidence or credible intervals are at the 95\% level, unless stated otherwise. Results with $p < 0.05$ are considered statistically significant. Adjusted $p$ values (also denoted as $q$ values) are controlled for multiple hypothesis testing at the indicated false discovery rate. Co-mutation plots were generated using ComplexHeatmap (v1.14) \cite{gu16} package on Bioconductor. Other statistical analyses have been described above.
+
+\clearpage
+
+\section{Supplementary Figures}
+
+\noindent
+\textbf{Fig. S1 Covariate balance between TCGA-LUAD and BM-LUAD.}
+
+\noindent
+\textbf{Fig. S2 Identification of candidate brain-metastatic drivers targeted by SNVs or indels.}
+
+\noindent
+\textbf{Fig. S3 Identification of candidate brain-metastastic drivers targeted by CNAs.}
+
+\noindent
+\textbf{Fig. S4 Genome-wide copy-number profiles of TCGA-LUAD and BM-LUAD.}
+
+\noindent
+\textbf{Fig. S5 Copy-number analysis of CNA drivers in matched primary and brain metastases.}
+
+\noindent
+\textbf{Fig. S6 Co-mutation patterns of primary drivers identified in TCGA-LUAD.}
+
+\clearpage
+
+\section{Supplementary Tables}
+
+\noindent
+\textbf{Table S1 Patient and sample characteristics of TCGA-LUAD and BM-LUAD cohorts.}
+
+
+\bibliography{bm-luad-driver}
+
+\bibliographystyle{science}
+
+
+\end{document}
