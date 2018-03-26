@@ -1036,6 +1036,7 @@ FUNCTION {format.organization.address}
 FUNCTION {article}
 { output.bibitem
   format.authors "author" output.check
+  format.title "title" output.check
   crossref missing$
     { journal
       emphasize
@@ -1221,7 +1222,7 @@ FUNCTION {mastersthesis}
 FUNCTION {misc}
 { output.bibitem
   format.authors output
-  format.title output
+  format.title "title" output.check
   howpublished output
   format.date output
   new.sentence
