@@ -5,6 +5,9 @@
 \usepackage{amsmath}
 \usepackage{amsfonts}
 \usepackage{pdfpages}
+\usepackage{gensymb}    % \degree
+\usepackage{textcomp}   % \textmu
+
 
 \topmargin 0.0cm
 \oddsidemargin 0.2cm
@@ -41,11 +44,11 @@ Although brain metastasis follow-up was not available in TCGA-LUAD, the incidenc
 
 \subsection{Sample preparation}
 
-DNA was extracted from tissue shavings of frozen tissue, three to five 1 mm core punch biopsies (\#33-31AA-P/25; Integra  Miltex) from FFPE tissue, or buffy coat preparations of matched blood using standard techniques (QIAGEN, Valencia, CA), followed by quantification using PicoGreen (P11496; Invitrogen). Mass spectrometric genotyping with an established 48-SNP panel \cite{demichelis08} was used to ascertain the identity of tumor-normal pairs (Sequenom, San Diego, CA). The possibility of sample cross-contamination was computationally assessed by ContEst \cite{cibulskis11} on the sequencing data.
+DNA was extracted from tissue shavings of frozen tissue using QIAamp DNA Mini Kit (QIAGEN, Valencia, CA), three to five 1 mm core punch biopsies (\#33-31AA-P/25; Integra  Miltex) from FFPE tissue using GeneRead DNA FFPE (QIAGEN), or buffy coat preparations of matched blood using DNeasy Blood and Tissue Kit (QIAGEN), followed by quantification using PicoGreen (P11496; Invitrogen, Carlsbad, CA). The matching of tumor-normal pairs was ascertained by mass spectrometric genotyping (Sequenom, San Diego, CA) with an established 48-SNP panel \cite{demichelis08}. The possibility of sample cross-contamination was computationally assessed by ContEst \cite{cibulskis11} on the sequencing data.
 
 \subsection{Whole-exome Sequencing}
 
-We performed whole-exome sequencing of extracted DNA as per manufacturer's instructions on Illumina HiSeq or Genome Analyzer IIX platforms to a median target coverage of 95X at the Broad Institute and the Center for Cancer Genome Discovery (CCGD), Dana-Farber Cancer Institute. At the Broad Institute, libraries underwent exome enrichment using the Agilent SureSelect hybrid capture kit (Whole Exome v1.1 Agilent, Santa Clara, CA) or the Nextera Rapid Capture Exome v1 (Illumina, San Diego, CA), followed by sequencing using 76 bp paired-end reads on Illumina HiSeq 2000 or GA-IIX. At CCGD, libraries were enriched using Agilent SureSelect hybrid capture kit (Whole Exome v2) and sequenced using 100 pair-end reads on Illumina HiSeq 2500. Details of whole-exome library construction have been detailed elsewhere \cite{brastianos15}. 
+We performed whole-exome sequencing of extracted DNA as per manufacturer's instructions on Illumina HiSeq or Genome Analyzer IIX platforms to a median target coverage of 95X at the Broad Institute and the Center for Cancer Genome Discovery (CCGD), Dana-Farber Cancer Institute. At the Broad Institute, libraries underwent exome enrichment using the Agilent SureSelect hybrid capture kit (Whole Exome v1.1 Agilent, Santa Clara, CA) or the Nextera Rapid Capture Exome v1 (Illumina, San Diego, CA), followed by sequencing using 76 bp paired-end reads on Illumina HiSeq 2000 or GA-IIX. At CCGD, libraries were enriched using Agilent SureSelect hybrid capture kit (Whole Exome v2) and sequenced using 100 pair-end reads on Illumina HiSeq 2500. Additional details of whole-exome library construction have been described elsewhere \cite{brastianos15}.
 
 Quality control metrics, including error rates, percentage of passing filter readers, and total bases sequenced, were used to characterize process performance before downstream analysis. The Illumina sequencing pipeline generates data files (BAM files) containing unaligned read sequences and quality scores. The data files from all sources were harmonized and processed by common Picard data processing pipelines to yield BAM files containing aligned reads with re-calibrated base quality scores \cite{mckenna10,picard}.
 
@@ -162,10 +165,37 @@ Given the fitted model, differential regions were detected using an approach sim
 
 Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as exclusive to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
 
+\subsection{Patient-derived tumor xenograft model}
+
+The tumor cell culture LN-001 was derived from tissue obtained from a patient with lung adenocarcinoma who underwent surgical resection of brain metastasis. Written informed consent was provided by the patient and approved by the Institutional Review Board. The tissue was collected under sterile conditions, minced with a scalpel, dissociated with Brain Tumor Dissociation Kit (Miltenyi Biotec, Auburn, CA) according to manufacturer’s instructions. Cells were cultured in Neurobasal medium (Invitrogen, Carlsbad, CA) supplemented with 1x B-27 (Invitrogen), 0.5x N2 (Invitrogen), heparin (2 {\textmu}g/mL; Sigma-Aldrich, St.\ Louis, MO), L-glutamine (3 mM; Invitrogen), 1x antibiotic/antimycotic (Invitrogen), epidermal growth factor (20 ng/mL; R\&D Systems, Minneapolis, MN), fibroblast growth factor 2 (20 ng/mL; Peprotech, Rocky Hill, NJ) for 10 days, and then grown in Dulbecco's Modified Eagle's Medium (Invitrogen) supplemented with 10\% fetal bovine serum (Invitrogen) and 1x antibiotic/antimycotic. LN-001 cells were engineered to express Firefly luciferase and mCherry (FmC) by transduction with LV-pico2-Fluc-mCherry (LV-FmC), a generous gift from Khalid Shah (Brigham and Women’s Hospital, Boston, MA) and Andrew Kung (Dana-Farber Cancer Institute, Boston, MA).
+
+\subsection{Lentiviral transduction}
+
+Recombinant viruses were produced in HEK293T cells by transfection with lentiviral plasmids using FuGENE HD Transfection Agent (Promega, Madison, WI) along with pCMV-delta-R8.2 and pCMV-VSV-G, generous gifts from Sandro Santagata (Brigham and Women’s Hospital, Boston, MA). Media was collected 24 and 48 hours after transfection, filtered through a 0.48~{\textmu}m filter and stored at -80~\degree C. Cells were transduced at a multiplicity of infection of 2 in media containing polybrene (8~{\textmu}g/mL; EMD Millipore, Burlington, MA) for 48~hours. To establish LN-001-FmC, the transduced cells were selected with puromycin (7~{\textmu}g/mL) for 3~days, and then sorted for mCherry expression using fluorescence-activated cell sorting (FACSAria Cell Sorting System; BD Biosciences, San Jose, CA).
+
 \subsection{Lentiviral expression constructs}
 
-Gateway donor or entry vectors were obtained from the Harvard Medical School PlasmID Repository or Addgene (Cambridge, MA), and open reading frames were cloned into the lentiviral V5 C-terminal tag expression vector pLX304 (\#25890; Addgene) by Gateway cloning using BP Clonase II and LR Clonase II (\#11789020, \#11791020; Thermo Fisher).
-The constructs were verified by Sanger sequencing using CMV-F and WPRE-R primers. Protein expression was determined by Western blotting using an anti-V5 antibody (V8137; Sigma-Aldrich).
+Gateway entry or donor vectors (pENTR223-MMP13 and pDONR221-MYC) were obtained from the Harvard Medical School PlasmID Repository (HsCD00376676 and HsCD00039771), and the open reading frames were cloned into the lentiviral V5 C-terminal tag expression vector pLX304, a gift from David Root (\#25890; Addgene, Cambridge, MA), by Gateway cloning using BP Clonase II and LR Clonase II (\#11789020, \#11791020; Thermo Fisher). pLX304-LacZ and pLX304-YAP1 lentiviral vectors were a gift from William Hahn (\#42560, \#42555; Addgene). All constructs were verified by Sanger sequencing using CMV-F and WPRE-R primers. pLX304 lentiviral vectors were packaged and LN-001-FmC cells were transduced as described above. Cells were selected with blasticidin (10~{\textmu}g/mL) for 10--14 days. Protein expression was confirmed by Western blotting using an anti-V5 antibody (V8137; Sigma-Aldrich).
+
+\subsection{Western blot analysis}
+
+Cultured tumor cells were detached from the plate using TrypLE Express (Invitrogen) and lysed with RIPA lysis buffer (Thermo Fisher) containing cOmplete protease inhibitors (Roche, Penzberg, Germany) and PhosSTOP phosphatase inhibitors (Roche). Total protein quantities were measured using Pierce BCA Protein Assay (Thermo Fisher). 20 {\textmu}g of protein lysate was denatured at 100~\degree C for 5 minutes and resolved on Novex 4-12\% bis-tris gels (Invitrogen). Proteins were transferred to PVDF membrane (Invitrogen) using iBlot (Thermo Fisher) semi-dry transfer. Membrane was blocked with 5\% nonfat dry milk in 25 mM Tris-Buffered Saline (TBS) with 0.1\% tween (TBS-T) for 1~hour, incubated overnight at 4~\degree C with rabbit polyclonal anti-V5 primary antibody (1:1000, V8137; Sigma-Aldrich) in TBS-T with 5\% milk, washed, and incubated for 1~hour at room temperature with horseradish peroxidase (HPR) conjugated goat anti-rabbit IgG secondary antibody (1:5000, \#31460; Invitrogen) in TBS-T with 5\% milk. Signal was visualized using Pierce ECL western blotting substrate (Invitrogen) and imaged with ChemiDoc XRS+ (Bio-Rad Laboratories, Hercules, CA). The membranes were then stripped using Restore Western Blot Stripping Buffer (Thermo Fisher) for 15~minutes at 37~\degree C, rinsed with TBS, and then blotted for $\beta$-actin as a loading control using mouse monoclonal anti-$\beta$-actin primary antibody (1:5000, SC47778; Santa Cruz Biotechnology, Dallas, TX) and HRP-conjugated goat anti-mouse IgG secondary antibody (1:5000, SC2031; Santa Cruz Biotechnology).
+
+\subsection{Animal studies}
+
+All \emph{in vivo} experiments were approved by the Institutional Animal Care and Use Committee at Massachusetts General Hospital. 6 week old female athymic nude mice (Charles River Laboratories, Wilmington, MA) were housed in a 12 hour light-dark cycle with 4--5 animals per cage and free access to water.
+
+\subsection{Intracranial tumor implantation}
+
+Mice aged 6--8 weeks were anesthetized with intraperitoneal injection of 40-50 mg/kg sodium pentobarbital (Nembutal) and placed in a stereotaxic frame (David Kopf Instruments, Tujunga, CA). $1 \times 10^4$ tumor cells suspended in 4 {\textmu}L HBSS were loaded into a 26 gauge syringe (Hamilton Company, Reno, NV) and injected into the right midstriatum (2 mm lateral from bregma and 2.5 mm deep) at a rate of 1 {\textmu}L/minute. After waiting 3 minutes to prevent backflow, the needle was withdrawn slowly (1 mm/minute). MediGel CPF cups (ClearH2O, Westbrook, ME) were administered for pain management. Mice were monitored daily and euthanized when neurological symptoms developed.
+
+\subsection{Intracardiac tumor implantation}
+
+Mice aged 6--8 weeks were anesthetized with 3\% isoflurane in 100\% oxygen and laid in the supine position. $2.5 \times 10^5$ tumor cells were suspended in 50 {\textmu}L HBSS and injected into the left ventricle of the heart. Mice were monitored closely during recovery for signs of distress; subsequently, they were monitored daily and euthanized when weight loss exceeded 10\% of body weight.
+
+\subsection{Bioluminescence imaging}
+
+Imaging was performed at 7--10 day intervals after tumor implantation. Mice were anesthetized with 3\% isoflurane in 100\% oxygen, injected with 4.5~mg/kg of D-luciferin in 300~{\textmu}L saline, and imaged after 10~minutes using an optical imaging platform (Spectral Instruments Imaging, Tuscon, AZ). Images were taken every 5~minutes until the photon counts started to decline. For \emph{ex vivo} imaging, mouse brains were harvested, placed in a bath of ice-cold D-luciferin (15~mg/mL), and imaged 10~minutes after the final in vivo image. Tumor burden was estimated by measuring the photon intensity above the background signal in a region of interest and normalized by area.
 
 \subsection{Statistical analysis}
 
@@ -195,10 +225,19 @@ All statistical analyses were conducted in the R environment (v3.2.3). Weighted 
 
 \clearpage
 
+\addcontentsline{toc}{subsection}{Fig. S1 Covariate balance}
 \includepdf[pages={1}]{sfig/fig-s1_matching.pdf}
+
+\addcontentsline{toc}{subsection}{Fig. S2 Identification of drivers targeted by SNVs or indels}
 \includepdf[pages={1}]{sfig/fig-s2_snv-driver-workflow.pdf}
+
+\addcontentsline{toc}{subsection}{Fig. S3 Identification of drivers targeted by CNAs}
 \includepdf[pages={1}]{sfig/fig-s3_cna-driver-workflow.pdf}
+
+\addcontentsline{toc}{subsection}{Fig. S4 Genome-wide copy-number profiles}
 \includepdf[pages={1}]{sfig/fig-s4_cn-heatmap.pdf}
+
+\addcontentsline{toc}{subsection}{Fig. S6 Co-mutation patterns of TCGA-LUAD drivers}
 \includepdf[pages={1}]{sfig/fig-s6_comut_tcga-genes.pdf}
 
 \section{Supplementary Tables}
