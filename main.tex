@@ -13,7 +13,7 @@
 \oddsidemargin 0.2cm
 \textwidth 16cm 
 \textheight 21cm
-\footskip 1.0cm
+\footskip 2.5cm
 
 \setcounter{secnumdepth}{0}
 
@@ -145,9 +145,9 @@ Following convergence, the posterior distribution of $f$ was approximated by Lap
 $$
 f \mid y \sim Normal(\hat{f}, \hat{V})
 $$
-where the covariance matrix $\hat{V}$ is estimated by the Hessian,
+where the inverse of the covariance matrix $\hat{V}$ is estimated by the Hessian of the log posterior,
 $$
-\hat{V} = - \nabla \nabla \, \text{ln} \, P \left(f \mid y, \hat{\mu}, \hat{\sigma}^2, \Sigma \right) \; \rvert_{f = \hat{f}}
+\hat{V}^{-1} = - \nabla \nabla \, \text{ln} \, P \left(f \mid y, \hat{\mu}, \hat{\sigma}^2, \Sigma \right) \; \rvert_{f = \hat{f}}
 $$
 
 Given the fitted model, differential regions were detected using an approach similar to the Korthauer two-step procedure \cite{korthauer18} to control for region-level false discovery rate. Formally, the objective is to delineate all regions with positions $[l, k]$ such that $\bar{f}_{[l, k]} > 0$ with high probability:
@@ -223,22 +223,32 @@ All statistical analyses were conducted in the R environment (v3.2.3). Weighted 
 \noindent
 \textbf{Fig. S6 Co-mutation patterns of primary drivers identified in TCGA-LUAD.}
 
+\noindent
+\textbf{Fig. S7 Brain metastasis progression of patient LS-020.}
+
 \clearpage
 
 \addcontentsline{toc}{subsection}{Fig. S1 Covariate balance}
-\includepdf[pages={1}]{sfig/fig-s1_matching.pdf}
+\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s1_matching.pdf}
 
 \addcontentsline{toc}{subsection}{Fig. S2 Identification of drivers targeted by SNVs or indels}
-\includepdf[pages={1}]{sfig/fig-s2_snv-driver-workflow.pdf}
+\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s2_snv-driver-workflow.pdf}
 
 \addcontentsline{toc}{subsection}{Fig. S3 Identification of drivers targeted by CNAs}
-\includepdf[pages={1}]{sfig/fig-s3_cna-driver-workflow.pdf}
+\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s3_cna-driver-workflow.pdf}
 
 \addcontentsline{toc}{subsection}{Fig. S4 Genome-wide copy-number profiles}
-\includepdf[pages={1}]{sfig/fig-s4_cn-heatmap.pdf}
+\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s4_cn-heatmap.pdf}
+
+\addcontentsline{toc}{subsection}{Fig. S5 Copy-number analysis of CNA drivers in matched samples}
+\includepdf[pages={1-4}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s5_cnplots.pdf}
 
 \addcontentsline{toc}{subsection}{Fig. S6 Co-mutation patterns of TCGA-LUAD drivers}
-\includepdf[pages={1}]{sfig/fig-s6_comut_tcga-genes.pdf}
+\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s6_comut_tcga-genes.pdf}
+
+\addcontentsline{toc}{subsection}{Fig. S7 Brain metastasis progression of a patient}
+\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s7_mri.pdf}
+
 
 \section{Supplementary Tables}
 
