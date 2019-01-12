@@ -110,15 +110,11 @@ select * from snp146Common
 
 The allele-specific read counts were then used to infer allele-specific copy-ratios as previously described \cite{brastianos15}, serving as input into ABSOLUTE (v1.4) \cite{carter12}, which jointly estimated the fraction of cancer cells, cancer ploidy, and absolute allelic copy-numbers across the genome.
 
-\subsection{SNV and indel mutant driver analysis}
+\subsection{Mutation driver analysis}
 
-MutSig2CV \cite{lawrence13} was used to analyze somatic mutations within exons in order to identify genes with mutation frequency above background rate, and the genes were initially ranked by the significance score of mutation recurrence within a cohort: $-\text{log}_{10} \, (\text{MutSig2CV} \, p)$. However, MutSig2CV p-values (and the significance scores) were not directly comparable, because the control and case cohorts had very different sample sizes. Additionally, covariates that influence mutation frequencies also needed to be balanced between the case and control cohorts in order to control for confounding. Therefore, we devised a sampling strategy to compare the significance scores of mutated genes between TCGA-LUAD and BM-LUAD (Fig. S2).
+dNdScv \cite{martincorena17} was used to analyze somatic SNVs within exons in order to identify genes with mutation frequency above background rate. False discovery rate was controlled at 1\%.
 
-For the purpose of constructing idealized control cohorts directly comparable against the case cohort, the control cohort was resampled without replacement with probabilities equal to the normalized matching weights (see ``Control cohort and matching'') to create control subsamples of the same sample size as the case cohort. This resampling was repeated 1000 times, and each control subsample was effectively a sample from the matched control population. MutSig2CV was run on each control subsample, and the significance scores collected across the control subsamples serve as null distributions against which the observed significance score in the case cohort may be compared, independently for each gene.
-
-Genes with increased significance scores in the case cohort were identified by calculating the empirical probability that the significance score in control subsamples is greater than the observed significance score in the case cohort, given the null hypothesis that significance scores of control subsamples are not different from case cohort (right-tailed p-values). Similarly, genes with decreased significance scores could be identified by calculating left-tailed p-values. Since the variance of the p-value is affected by the number of sampling rounds and extremely small p-values are computationally intensive to estimate using a sampling procedure, extreme p-values were instead estimated using the tail approximation procedure described by Knijnenburg \emph{et al.}\ \cite{knijnenburg09}. However, we used the exponential distribution in place of the generalized Pareto distribution, in order to improve numeric stability. Calibration of the p-values was confirmed using quantile-quantile plots, and the inflation factor was calculated using the lambda method. To control for false discovery rate in the setting of multiple hypothesis testing, the p-values were adjusted using the Benjamini-Hochberg method \cite{benjamini95}. Finally, matching-weighted logistic regressions were performed in order to confirm that the brain metastatic driver candidates have higher mutation frequency in the case cohort compared to the matched control cohort.
-
-\subsection{Copy-number aberrant driver analysis}
+\subsection{Copy-number driver analysis}
 
 In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Fig. S3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two step approach similar to the Korthauer method \cite{korthauer18}. 
 
@@ -208,8 +204,7 @@ All statistical analyses were conducted in the R environment (v3.2.3). Weighted 
 \noindent
 \textbf{Fig. S1. Covariate balance between TCGA-LUAD and BM-LUAD.}
 
-\noindent
-\textbf{Fig. S2. Identification of candidate brain-metastatic drivers targeted by SNVs or indels.}
+% Fig. S2 SNV driver analysis; null results basedon dndscv
 
 \noindent
 \textbf{Fig. S3. Identification of candidate brain-metastastic drivers targeted by CNAs.}
@@ -231,8 +226,8 @@ All statistical analyses were conducted in the R environment (v3.2.3). Weighted 
 \addcontentsline{toc}{subsection}{Fig. S1. Covariate balance}
 \includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s1_matching.pdf}
 
-\addcontentsline{toc}{subsection}{Fig. S2. Identification of drivers targeted by SNVs or indels}
-\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s2_snv-driver-workflow.pdf}
+%\addcontentsline{toc}{subsection}{Fig. S2. Identification of drivers targeted by SNVs or indels}
+%\includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s2_snv-driver-workflow.pdf}
 
 \addcontentsline{toc}{subsection}{Fig. S3. Identification of drivers targeted by CNAs}
 \includepdf[pages={1}, pagecommand={\thispagestyle{plain}}]{sfig/fig-s3_cna-driver-workflow.pdf}
