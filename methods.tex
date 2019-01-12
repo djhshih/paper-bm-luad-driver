@@ -1,0 +1,205 @@
+\documentclass[12pt]{report}
+
+\usepackage{times}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{pdfpages}
+\usepackage{gensymb}    % \degree
+\usepackage{textcomp}   % \textmu
+
+
+\topmargin 0.0cm
+\oddsidemargin 0.2cm
+\textwidth 16cm 
+\textheight 21cm
+\footskip 2.5cm
+
+\setcounter{secnumdepth}{0}
+
+\renewcommand{\bibname}{\Large References}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+
+\begin{document} 
+
+\clearpage
+
+\section{Methods}
+
+\subsection{Case cohort}
+
+This study was conducted in accordance with the Declaration of Helsinki. It was reviewed and approved by the human subjects Institutional Review Boards of the Dana-Farber Cancer Institute (Boston, MA), Brigham and Women's Hospital (Boston, MA), Broad Institute of Harvard and MIT (Boston, MA), Massachusetts General Hospital (Boston, MA), Seoul National University College of Medicine (Seoul, South Korea), and Vall d'Hebron University Hospital (Barcelona, Spain). Written informed consent for the study (including genetic analysis) was obtained from all participants.
+
+We identified 73 patients with brain metastases originating from a primary lung adenocarcinoma, whose brain metastases and normal tissues were collected as part of standard clinical care between 1999 and 2014. This case cohort of patients is referred to as ``BM-LUAD''. In 3 of these cases, we collected additional samples including multiple brain metastases and primary tumor tissue. Board-certified neuropathologists (M. Frosch, S. Santagata, and M. Martinez-Lage Alvarez) confirmed the histologic diagnoses and selected representative fresh-frozen or formalin-fixed paraffin-embedded (FFPE) sections with estimated tumor purity of $\ge 40$\%.
+
+\subsection{Control cohort and matching}
+
+We identified 503 unique patients with primary lung adenocarcinoma tumor sample and matched normal sample that were sequenced at the Broad Institute as part of The Cancer Genome Atlas (TCGA) project \cite{tcga-luad14}. This control cohort is referred to as ``TCGA-LUAD''. These patients were matched to BM-LUAD cohort using the coarsened exact matching method \cite{iacus12}, as implemented in the \code{Matchit} R package (v3.0) \cite{ho11}. The covariates being matched between the case and control cohorts including ancestry, sex, and smoking exposure, all of which have previously been associated with differences in EGFR mutation frequency \cite{heon12,takamochi13,midha15,soh15,zhang16,tseng17} and may conceivably confound estimation of driver mutation frequencies. A total of 464 patients had non-zero matching weights.
+
+Although brain metastasis follow-up was not available in TCGA-LUAD, the incidence of brain metastasis in control was estimated to be 30\% (credible interval 10--61\%) using a mixed-effect meta-analysis binomial regression accounting for immunohistological subtype, TNM stage, \emph{EGFR} mutation status, race, smoking status, gender, and age under an errors-in-variables model to allow for missing or uncertain data. Taking into consideration this event incidence in the control cohort, this study has 89\% power to detect a significant difference in mutation frequencies between the case ($n_1 = 73$) and control cohorts ($n_0 = 464$) for mutations that occur in $\ge 20$\% of cases and $\le 1$\% in true controls with zero event incidence. Further, this study has 53\% power to detect frequency differences for mutations occurring in $\ge 10$\% of cases.
+
+\subsection{Sample preparation}
+
+DNA was extracted from tissue shavings of frozen tissue using QIAamp DNA Mini Kit (QIAGEN, Valencia, CA), three to five 1 mm core punch biopsies (\#33-31AA-P/25; Integra  Miltex) from FFPE tissue using GeneRead DNA FFPE (QIAGEN), or buffy coat preparations of matched blood using DNeasy Blood and Tissue Kit (QIAGEN), followed by quantification using PicoGreen (P11496; Invitrogen, Carlsbad, CA). The matching of tumor-normal pairs was ascertained by mass spectrometric genotyping (Sequenom, San Diego, CA) with an established 48-SNP panel \cite{demichelis08}. The possibility of sample cross-contamination was computationally assessed by ContEst \cite{cibulskis11} on the sequencing data.
+
+\subsection{Whole-exome Sequencing}
+
+We performed whole-exome sequencing of extracted DNA as per manufacturer's instructions on Illumina HiSeq or Genome Analyzer IIX platforms to a median target coverage of 95X at the Broad Institute and the Center for Cancer Genome Discovery (CCGD), Dana-Farber Cancer Institute. At the Broad Institute, libraries underwent exome enrichment using the Agilent SureSelect hybrid capture kit (Whole Exome v1.1 Agilent, Santa Clara, CA) or the Nextera Rapid Capture Exome v1 (Illumina, San Diego, CA), followed by sequencing using 76 bp paired-end reads on Illumina HiSeq 2000 or GA-IIX. At CCGD, libraries were enriched using Agilent SureSelect hybrid capture kit (Whole Exome v2) and sequenced using 100 pair-end reads on Illumina HiSeq 2500. Additional details of whole-exome library construction have been described elsewhere \cite{brastianos15}.
+
+Quality control metrics, including error rates, percentage of passing filter readers, and total bases sequenced, were used to characterize process performance before downstream analysis. The Illumina sequencing pipeline generates data files (BAM files) containing unaligned read sequences and quality scores. The data files from all sources were harmonized and processed by common Picard data processing pipelines to yield BAM files containing aligned reads with re-calibrated base quality scores \cite{mckenna10,picard}.
+
+Read pairs were aligned to the hg19 (GRCh37) reference genome using the Burrows-Wheeler Aligner \cite{bwa-li09}, and sample reads were de-multiplexed using Picard \cite{picard}. Aligned reads were sorted and marked for duplicates using Samtools \cite{samtools-li09} and Picard. Base quality scores were re-calibrated using the Genome Analysis Toolkit (GATK) \cite{mckenna10}. All tumor-normal pairs passed quality control pipelines that test for sample swaps (by matching SNP genotypes of samples from the same patient), mis-annotations (by looking for discrepancies, such as reported gender and genetically inferred sex), cross-sample contamination (using ContEst \cite{cibulskis11}). All included tumor-normal pairs must also have $> 10 \times 10^6$ bases covered for calling somatic-mutation.
+
+All data have been deposited in dbGaP with accession number phs000730.v1.p1.
+
+\subsection{Genetic ancestry inference}
+
+The genetic ancestry of each patient was inferred by analyzing germline genotypes at common autosomal SNP sites (minor allele frequency $\ge 0.01$ in any genetic population) reported in the Exome Aggregation Consortium (ExAC) \cite{exac}. The germline SNP genotypes were extracted from the output of MuTect, excluding flagged artifacts. Using the germline genotype, the sample was classified into one of seven ExAC genetic ancestries (AFR, Afrian or African American; AMR, Latino; EAS, East Asian; FIN, Finnish; NFE, Non-Finnish European; SAS, South Asian; OTH, Other) using a Bayesian classifier parameterized by the genotype frequencies of each ExAC population.
+
+Given the genotype vector $x \in \{ \text{AA}, \text{AB}, \text{BB} \}^J$, the genetic ancestry $y$ of an individual is predicted by
+$$
+\hat{y} = \text{argmax}_y \; p \left( x \mid y \right) \; p \left( y \right) 
+$$
+where $p(y)$ is the frequency distribution of ExAC populations, and 
+$$
+p (x \mid y) = \prod_j p \left( x_j \mid y \right)
+$$
+assuming conditional independence of SNP sites. For each SNP locus $j$, $p (x_j \mid y)$ is defined by the genotype frequencies $\theta^y_j$ observed at locus $j$ in population $y$ of ExAC:
+\begin{align*}
+x_j \mid y &\sim Multinomial(\theta^y_j) \\
+\theta^y_j &\sim Dirichlet(\alpha)
+\end{align*}
+where $\alpha = [1 \ldots 1]^\top$.
+
+\subsection{Genetic sex identification}
+
+Exome SNP sites on chrX and chrY were obtained from the Exome Sequencing Project \cite{esp}. The genotypes of germline samples at these SNP sites were called using \code{samtools mpileup} and \code{bcftools call} (v1.3.1) \cite{samtools-li09}, and two summary statistics for each sample were derived: $p_X$, proportion of reads mapping to chrX over reads mapping to chrX or chrY; and $p_{hetX}$, proportion of heterozygous SNP sites on chrX. K-means clustering ($k = 2$) was performed using the features $p_X$ and $p_{hetX}$, together with seed samples of known sex. Each cluster was assigned a class/sex based on the majority label of its seeds, and each sample with unknown sex was assigned the class/sex of its cluster. 
+
+\subsection{Somatic mutation calling}
+
+Somatic single-nucleotide variants (SNVs) were called using MuTect \cite{cibulskis13}, and short insertions/deletions (indels) were called using Strelka \cite{saunders12} on tumor-normal pairs. Flagged artifacts were excluded from downstream analysis.
+
+Artifact errors caused by oxidation of guanines during sample preparation were removed by an oxoG filter, which identifies SNVs consistent with oxoG damage (G$>$T on the first read of a read-pair or C$>$A on the second read) \cite{costello13}. First, the extent of global oxidation error rate was quantified using Picard \code{CollectOxoGArtifacts}. The expected number of oxidation events was then estimated; if no oxidation event was expected, no filtering was done. Otherwise, for each G$>$T or C$>$A variant, reads supporting the alternative allele were extracted from the BAM file. Let $X$ be a random variable representing number of reads whose orientations are consistent with oxoG damage and $x$ its realization. Given $n$ the total number of reads supporting the alternative allele for a variant, we calculate the p-value $P(X < x | H_0) = \text{BinomialCdf}(x, n, \tau)$ to test the hypothesis $H_0$ that the variant is an oxoG artifact as evidenced by orientation imbalance ($\tau = 0.96$). Adjusting for multiple testing across all candidate variants by the Benjamini-Hochberg method \cite{benjamini95}, we only accept variants with $q < 0.01$, which are significantly inconsistent with oxoG damage.
+
+A similar filter was used to remove likely FFPE artifacts, which also cause read orientation imbalance. This filter targets C$>$T on the first read and G$>$A on the second.
+
+Spurious calls due to mis-alignment or sequence ambiguity were removed by re-assessing global alignment quality using BLAT \cite{kent02}. For each variant, alternative allele supporting reads were extracted from the BAM file using the \code{htslib} C library (v1.2.1) \cite{htslib} directly. Each supporting read was re-aligned using BLAT (v35), and if fewer than 65\% of the reads re-align to the same locus by the top hit, the variant was removed.
+
+Variants were also filtered according to a reference blacklist: germline variants reported in ExAC \cite{exac} at a population minor allele frequency $> 0.05$ or any variant that failed quality control in ExAC.
+
+The resulting variants were annotated using Oncotator \cite{oncotator} as previously described \cite{brastianos15}.
+
+\subsection{Copy-number analysis}
+
+To obtain raw copy-number estimates across the genome of each sample, the number of read-pairs mapping to each exome target region (padded by 250 bp) were extracted from the BAM file. Next, the raw estimates were normalized against coverage obtained from a panel of diploid normal samples. The resulting total copy-ratio profiles were then segmented using the circular binary segmentation algorithm \cite{olshen04}. Subsequently, allele-specific copy-number was estimated by examining read counts of alternative and reference alleles at germline heterzygous SNP sites that were identified by MuTect \cite{cibulskis13} and restricted to those reported in UCSC Genome Browser table \code{snp146Common}, subject to:
+
+\begin{verbatim}
+select * from snp146Common
+  where class = 'single'
+    and valid <> 'unknown'
+    and except = ''
+    and locType = 'exact'
+    and alleleFreqCount = 2
+    and submitterCount >= 2
+    and not bitfields like 'clinically-assoc';
+\end{verbatim}
+
+The allele-specific read counts were then used to infer allele-specific copy-ratios as previously described \cite{brastianos15}, serving as input into ABSOLUTE (v1.4) \cite{carter12}, which jointly estimated the fraction of cancer cells, cancer ploidy, and absolute allelic copy-numbers across the genome.
+
+\subsection{Mutation driver analysis}
+
+MutSig2CV \cite{lawrence13} and dNdScv \cite{martincorena17} were used to analyze somatic SNVs and indels within exons in order to identify genes with mutation frequency above background rate. False discovery rate was controlled at 1\%.
+
+\subsection{Copy-number driver analysis}
+
+In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Fig. S3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two step approach similar to the Korthauer method \cite{korthauer18}. 
+
+Given G-scores $y \in \mathbb{R}^J$ from group $g \in \left\{-0.5, +0.5 \right\}^J$ at genomic positions $x \in \mathbb{R}^J$ indexed by $j \in \{1 \ldots J\}$, the objective is to estimate the latent differences $f \in \mathbb{R}^J$ between the two groups, using the following model:
+\begin{align*}
+y_j &\sim Normal \left( \mu + f_j g_j, \sigma \right) \\
+\mu &\sim Normal \left( 0, \tau \right) \\
+\sigma^2 &\sim InvGamma \left( \alpha, \beta \right) \\
+f &\sim MultiNormal \left( 0, \Sigma \right)
+\end{align*}
+where $\mu$ is the overall offset, $\sigma^2$ is the observation error, and $\Sigma_{jj'} = k(x_j, x_{j'})$ is the Gaussian process covariance matrix. Effectively, the above model draws latent differences $f$ from a Gaussian process with 
+mean function $m(x) = 0$ and covariance function
+$$
+k(x_j, x_{j'}) = \nu^2 \exp\left( -\frac{1}{2 \lambda^2} \left\Vert x_j - x_{j'} \right\Vert \right)
+$$
+
+Model parameters were fitted using the iterated conditional mode method (coordinate ascent). First, $\hat{f}, \hat{\mu}, \hat{\sigma}^2$ were initialized. Next, the following updates were repeated until convergence:
+\begin{align*}
+\hat{f} \leftarrow \text{argmax}_f \; P \left(f \mid y, \hat{\mu}, \hat{\sigma}^2, \Sigma \right) \\ 
+\hat{\mu} \leftarrow \text{argmax}_{\mu} \; P \left(\mu \mid y, \hat{f}, \hat{\sigma}^2, \Sigma \right) \\
+\hat{\sigma}^2 \leftarrow \text{argmax}_{\sigma^2} \; P \left(\sigma^2 \mid y, \hat{f}, \hat{\mu}, \Sigma \right)
+\end{align*}
+Following convergence, the posterior distribution of $f$ was approximated by Laplace's method:
+$$
+f \mid y \sim Normal(\hat{f}, \hat{V})
+$$
+where the inverse of the covariance matrix $\hat{V}$ is estimated by the Hessian of the log posterior,
+$$
+\hat{V}^{-1} = - \nabla \nabla \, \text{ln} \, P \left(f \mid y, \hat{\mu}, \hat{\sigma}^2, \Sigma \right) \; \rvert_{f = \hat{f}}
+$$
+
+Given the fitted model, differential regions were detected using an approach similar to the Korthauer two-step procedure \cite{korthauer18} to control for region-level false discovery rate. Formally, the objective is to delineate all regions with positions $[l, k]$ such that $\bar{f}_{[l, k]} > 0$ with high probability:
+
+\begin{enumerate}
+\item Identify differential regions:
+	\begin{enumerate}
+	\item Identify candidate contiguous region $[l, k]$ s.t. $P \left( f_j > 0 \mid y \right) > 0.95 \quad \forall \; j \in [l, k]$.
+	\item Calculate the posterior probability $P \left( \bar{f}_{[l, k]} > 0 \mid y \right)$ for each candidate region.
+	\end{enumerate}
+\item Control for Bayesian false discovery rate using the posterior probability of each region using the Muller-Parmigiani-Rice method \cite{muller06}.
+\end{enumerate}
+
+\subsection{Phylogenetic analysis}
+
+Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as exclusive to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
+
+\subsection{Patient-derived tumor xenograft model}
+
+The tumor cell culture LN-001 was derived from tissue obtained from a patient with lung adenocarcinoma who underwent surgical resection of brain metastasis. Written informed consent was provided by the patient and approved by the Institutional Review Board. The tissue was collected under sterile conditions, minced with a scalpel, dissociated with Brain Tumor Dissociation Kit (Miltenyi Biotec, Auburn, CA) according to manufacturer’s instructions. Cells were cultured in Neurobasal medium (Invitrogen, Carlsbad, CA) supplemented with 1x B-27 (Invitrogen), 0.5x N2 (Invitrogen), heparin (2 {\textmu}g/mL; Sigma-Aldrich, St.\ Louis, MO), L-glutamine (3 mM; Invitrogen), 1x antibiotic/antimycotic (Invitrogen), epidermal growth factor (20 ng/mL; R\&D Systems, Minneapolis, MN), fibroblast growth factor 2 (20 ng/mL; Peprotech, Rocky Hill, NJ) for 10 days, and then grown in Dulbecco's Modified Eagle's Medium (Invitrogen) supplemented with 10\% fetal bovine serum (Invitrogen) and 1x antibiotic/antimycotic. LN-001 cells were engineered to express Firefly luciferase and mCherry (FmC) by transduction with LV-pico2-Fluc-mCherry (LV-FmC), a generous gift from Khalid Shah (Brigham and Women’s Hospital, Boston, MA) and Andrew Kung (Dana-Farber Cancer Institute, Boston, MA). Mouse brain sections were stained with antibody against human keratin (\#4546S; Cell Signaling Technology, Danvers, MA).
+
+\subsection{Lentiviral transduction}
+
+Recombinant viruses were produced in HEK293T cells by transfection with lentiviral plasmids using FuGENE HD Transfection Agent (Promega, Madison, WI) along with pCMV-delta-R8.2 and pCMV-VSV-G, generous gifts from Sandro Santagata (Brigham and Women’s Hospital, Boston, MA). Media was collected 24 and 48 hours after transfection, filtered through a 0.48~{\textmu}m filter and stored at -80~\degree C. Cells were transduced at a multiplicity of infection of 2 in media containing polybrene (8~{\textmu}g/mL; EMD Millipore, Burlington, MA) for 48~hours. To establish LN-001-FmC, the transduced cells were selected with puromycin (7~{\textmu}g/mL) for 3~days, and then sorted for mCherry expression using fluorescence-activated cell sorting (FACSAria Cell Sorting System; BD Biosciences, San Jose, CA).
+
+\subsection{Lentiviral expression constructs}
+
+Gateway entry or donor vectors (pENTR223-MMP13 and pDONR221-MYC) were obtained from the Harvard Medical School PlasmID Repository (HsCD00376676 and HsCD00039771), and the open reading frames were cloned into the lentiviral V5 C-terminal tag expression vector pLX304, a gift from David Root (\#25890; Addgene, Cambridge, MA), by Gateway cloning using BP Clonase II and LR Clonase II (\#11789020, \#11791020; Thermo Fisher). pLX304-LacZ and pLX304-YAP1 lentiviral vectors were a gift from William Hahn (\#42560, \#42555; Addgene). All constructs were verified by Sanger sequencing using CMV-F and WPRE-R primers. pLX304 lentiviral vectors were packaged and LN-001-FmC cells were transduced as described above. Cells were selected with blasticidin (10~{\textmu}g/mL) for 10--14 days. Protein expression was confirmed by Western blotting using an anti-V5 antibody (V8137; Sigma-Aldrich).
+
+\subsection{Western blot analysis}
+
+Cultured tumor cells were detached from the plate using TrypLE Express (Invitrogen) and lysed with RIPA lysis buffer (Thermo Fisher) containing cOmplete protease inhibitors (Roche, Penzberg, Germany) and PhosSTOP phosphatase inhibitors (Roche). Total protein quantities were measured using Pierce BCA Protein Assay (Thermo Fisher). 20 {\textmu}g of protein lysate was denatured at 100~\degree C for 5 minutes and resolved on Novex 4-12\% bis-tris gels (Invitrogen). Proteins were transferred to PVDF membrane (Invitrogen) using iBlot (Thermo Fisher) semi-dry transfer. Membrane was blocked with 5\% nonfat dry milk in 25 mM Tris-Buffered Saline (TBS) with 0.1\% tween (TBS-T) for 1~hour, incubated overnight at 4~\degree C with rabbit polyclonal anti-V5 primary antibody (1:1000, V8137; Sigma-Aldrich) in TBS-T with 5\% milk, washed, and incubated for 1~hour at room temperature with horseradish peroxidase (HPR) conjugated goat anti-rabbit IgG secondary antibody (1:5000, \#31460; Invitrogen) in TBS-T with 5\% milk. Signal was visualized using Pierce ECL western blotting substrate (Invitrogen) and imaged with ChemiDoc XRS+ (Bio-Rad Laboratories, Hercules, CA). The membranes were then stripped using Restore Western Blot Stripping Buffer (Thermo Fisher) for 15~minutes at 37~\degree C, rinsed with TBS, and then blotted for $\beta$-actin as a loading control using mouse monoclonal anti-$\beta$-actin primary antibody (1:5000, SC47778; Santa Cruz Biotechnology, Dallas, TX) and HRP-conjugated goat anti-mouse IgG secondary antibody (1:5000, SC2031; Santa Cruz Biotechnology).
+
+\subsection{Animal studies}
+
+All \emph{in vivo} experiments were approved by the Institutional Animal Care and Use Committee at Massachusetts General Hospital. 6 week old female athymic nude mice (Charles River Laboratories, Wilmington, MA) were housed in a 12 hour light-dark cycle with 4--5 animals per cage and free access to water.
+
+\subsection{Intracranial tumor implantation}
+
+Mice aged 6--8 weeks were anesthetized with intraperitoneal injection of 40-50 mg/kg sodium pentobarbital (Nembutal) and placed in a stereotaxic frame (David Kopf Instruments, Tujunga, CA). $1 \times 10^4$ tumor cells suspended in 4 {\textmu}L HBSS were loaded into a 26 gauge syringe (Hamilton Company, Reno, NV) and injected into the right midstriatum (2 mm lateral from bregma and 2.5 mm deep) at a rate of 1 {\textmu}L/minute. After waiting 3 minutes to prevent backflow, the needle was withdrawn slowly (1 mm/minute). MediGel CPF cups (ClearH2O, Westbrook, ME) were administered for pain management. Mice were monitored daily and euthanized when neurological symptoms developed.
+
+\subsection{Intracardiac tumor implantation}
+
+Mice aged 6--8 weeks were anesthetized with 3\% isoflurane in 100\% oxygen and laid in the supine position. $2.5 \times 10^5$ tumor cells were suspended in 50 {\textmu}L HBSS and injected into the left ventricle of the heart. Mice were monitored closely during recovery for signs of distress; subsequently, they were monitored daily and euthanized when weight loss exceeded 10\% of body weight.
+
+\subsection{Bioluminescence imaging}
+
+Imaging was performed at 7--10 day intervals after tumor implantation. Mice were anesthetized with 3\% isoflurane in 100\% oxygen, injected with 4.5~mg/kg of D-luciferin in 300~{\textmu}L saline, and imaged after 10~minutes using an optical imaging platform (Spectral Instruments Imaging, Tuscon, AZ). Images were taken every 5~minutes until the photon counts started to decline. For \emph{ex vivo} imaging, mouse brains were harvested, placed in a bath of ice-cold D-luciferin (15~mg/mL), and imaged 10~minutes after the final in vivo image. Tumor burden was estimated by measuring the photon intensity above the background signal in a region of interest and normalized by area.
+
+\subsection{Statistical analysis}
+
+All statistical analyses were conducted in the R environment (v3.2.3). Weighted logistic regression for the comparison of mutation frequencies was performed using the \code{glm} function with the quasibinomial model family, logistic link function, and coarsened exact matching weights as input weights in order to control for confounding covariates. Confidence or credible intervals are at the 95\% level, unless stated otherwise. Results with $p < 0.05$ are considered statistically significant. Adjusted $p$ values (also denoted as $q$ values) control for multiple hypothesis testing at the indicated false discovery rates. Co-mutation plots were generated using \code{ComplexHeatmap} (v1.14) \cite{gu16} package on Bioconductor. Power analysis was conducted using the \code{pwr} (v1.2) R package. Markov chain Monte Carlo sampling was performed using \code{rstan} (v2.17) \cite{stan}. Other statistical analyses have been described above.
+
+\begin{flushleft}
+	\bibliography{bm-luad-driver}
+\end{flushleft}
+
+\bibliographystyle{nature}
+
+
+\end{document}
