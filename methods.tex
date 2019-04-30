@@ -155,6 +155,12 @@ Given the fitted model, differential regions were detected using an approach sim
 \item Control for Bayesian false discovery rate using the posterior probability of each region using the Muller-Parmigiani-Rice method \cite{muller06}.
 \end{enumerate}
 
+
+\subsection{Phylogenetic analysis}
+
+Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as exclusive to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
+
+
 \subsection{Patient-derived tumor xenograft model}
 
 The tumor cell culture LN-001 was derived from tissue obtained from a patient with lung adenocarcinoma who underwent surgical resection of brain metastasis. Written informed consent was provided by the patient and approved by the Institutional Review Board. The tissue was collected under sterile conditions, minced with a scalpel, dissociated with Brain Tumor Dissociation Kit (Miltenyi Biotec, Auburn, CA) according to manufacturer’s instructions. Cells were cultured in Neurobasal medium (Invitrogen, Carlsbad, CA) supplemented with 1x B-27 (Invitrogen), 0.5x N2 (Invitrogen), heparin (2 {\textmu}g/mL; Sigma-Aldrich, St.\ Louis, MO), L-glutamine (3 mM; Invitrogen), 1x antibiotic/antimycotic (Invitrogen), epidermal growth factor (20 ng/mL; R\&D Systems, Minneapolis, MN), fibroblast growth factor 2 (20 ng/mL; Peprotech, Rocky Hill, NJ) for 10 days, and then grown in Dulbecco's Modified Eagle's Medium (Invitrogen) supplemented with 10\% fetal bovine serum (Invitrogen) and 1x antibiotic/antimycotic. LN-001 cells were engineered to express Firefly luciferase and mCherry (FmC) by transduction with LV-pico2-Fluc-mCherry (LV-FmC), a generous gift from Khalid Shah (Brigham and Women’s Hospital, Boston, MA) and Andrew Kung (Dana-Farber Cancer Institute, Boston, MA). Mouse brain sections were stained with antibody against human keratin (\#4546S; Cell Signaling Technology, Danvers, MA).
