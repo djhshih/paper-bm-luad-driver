@@ -114,9 +114,9 @@ MutSig2CV \cite{lawrence13} and dNdScv \cite{martincorena17} were used to analyz
 
 \subsection{Copy-number driver analysis}
 
-In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Fig. S3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two step approach similar to the Korthauer method \cite{korthauer18}. 
+In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Fig. S3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two step inspired by the Korthauer method for detecting regions of differential methylation \cite{korthauer18}.
 
-Given G-scores $y \in \mathbb{R}^J$ from group $g \in \left\{-0.5, +0.5 \right\}^J$ at genomic positions $x \in \mathbb{R}^J$ indexed by $j \in \{1 \ldots J\}$, the objective is to estimate the latent differences $f \in \mathbb{R}^J$ between the two groups, using the following model:
+Given G-scores $y \in \mathbb{R}^J$ from group $g \in \left\{-0.5, +0.5 \right\}^J$ at genomic positions $x \in \mathbb{R}^J$ indexed by $j \in \{1 \ldots J\}$, the objective is to estimate the latent differences $f \in \mathbb{R}^J$ between the two groups, using the following novel model:
 \begin{align*}
 y_j &\sim Normal \left( \mu + f_j g_j, \sigma \right) \\
 \mu &\sim Normal \left( 0, \tau \right) \\
@@ -144,7 +144,7 @@ $$
 \hat{V}^{-1} = - \nabla \nabla \, \text{ln} \, P \left(f \mid y, \hat{\mu}, \hat{\sigma}^2, \Sigma \right) \; \rvert_{f = \hat{f}}
 $$
 
-Given the fitted model, differential regions were detected using an approach similar to the Korthauer two-step procedure \cite{korthauer18} to control for region-level false discovery rate. Formally, the objective is to delineate all regions with positions $[l, k]$ such that $\bar{f}_{[l, k]} > 0$ with high probability:
+Given the fitted model, differential regions were detected using an approach inspired by the Korthauer two-step procedure \cite{korthauer18} to control for region-level false discovery rate. Formally, the objective is to delineate all regions with positions $[l, k]$ such that $\bar{f}_{[l, k]} > 0$ with high probability:
 
 \begin{enumerate}
 \item Identify differential regions:
