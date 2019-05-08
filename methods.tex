@@ -83,7 +83,7 @@ Somatic single-nucleotide variants (SNVs) were called using MuTect \cite{cibulsk
 
 Artifact errors caused by oxidation of guanines during sample preparation were removed by an oxoG filter, which identifies SNVs consistent with oxoG damage (G$>$T on the first read of a read-pair or C$>$A on the second read) \cite{costello13}. First, the extent of global oxidation error rate was quantified using Picard \code{CollectOxoGArtifacts}. The expected number of oxidation events was then estimated; if no oxidation event was expected, no filtering was done. Otherwise, for each G$>$T or C$>$A variant, reads supporting the alternative allele were extracted from the BAM file. Let $X$ be a random variable representing number of reads whose orientations are consistent with oxoG damage and $x$ its realization. Given $n$ the total number of reads supporting the alternative allele for a variant, we calculate the p-value $P(X < x | H_0) = \text{BinomialCdf}(x, n, \tau)$ to test the hypothesis $H_0$ that the variant is an oxoG artifact as evidenced by orientation imbalance ($\tau = 0.96$). Adjusting for multiple testing across all candidate variants by the Benjamini-Hochberg method \cite{benjamini95}, we only accept variants with $q < 0.01$, which are significantly inconsistent with oxoG damage.
 
-A similar filter was used to remove likely FFPE artifacts, which also cause read orientation imbalance. This filter targets C$>$T on the first read and G$>$A on the second.
+A similar filter was used to remove likely FFPE artifacts, which also cause read orientation imbalance. This filter targets C$>$T on the first read and G$>$A on the second. Differences in detection of SNVs and indels on fresh-frozen vs. FFPE specimens were assessed in Supplementary Fig. 9.
 
 Spurious calls due to mis-alignment or sequence ambiguity were removed by re-assessing global alignment quality using BLAT \cite{kent02}. For each variant, alternative allele supporting reads were extracted from the BAM file using the \code{htslib} C library (v1.2.1) \cite{htslib} directly. Each supporting read was re-aligned using BLAT (v35), and if fewer than 65\% of the reads re-align to the same locus by the top hit, the variant was removed.
 
@@ -108,13 +108,28 @@ select * from snp146Common
 
 The allele-specific read counts were then used to infer allele-specific copy-ratios as previously described \cite{brastianos15}, serving as input into ABSOLUTE (v1.4) \cite{carter12}, which jointly estimated the fraction of cancer cells, cancer ploidy, and absolute allelic copy-numbers across the genome.
 
+At each locus $i$, total copy-number $s_i$ was estimated by rescaling the copy-ratio $r_i$ by estimated cancer purity $\alpha$ and ploidy $\tau$:
+$$
+s_i = \tau r_i + \frac {2 (1 - \alpha)}{\alpha} (r_i - 1)
+$$
+which is a simple rearrangement of the definition of copy-ratio \cite{carter12},
+$$
+r_i = \frac{ s_i \alpha + 2 (1 - \alpha) }{ \tau \alpha + 2 (1 - \alpha) }
+$$
+
+Loci with rescaled total copy-number $s_i > 8$ are considered to have undergone high-level amplification, and loci with $s_i < 0.5$ have homozygous deletion.
+
+Differences in detection of copy-number events on fresh-frozen vs. FFPE specimens were assessed in Supplementary Fig. 9.
+
+Recurrently amplified genes are defined as amplifications detected in $\ge 2$ unique patients, after samples with amplification frequencies in the 95\% quantile excluded from consideration. Recurrently deleted genes are defined similarly.
+
 \subsection{Mutation driver analysis}
 
 MutSig2CV \cite{lawrence13} and dNdScv \cite{martincorena17} were used to analyze somatic SNVs and indels within exons in order to identify genes with mutation frequency above background rate. False discovery rate was controlled at 1\%.
 
 \subsection{Copy-number driver analysis}
 
-In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Fig. S3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two step inspired by the Korthauer method for detecting regions of differential methylation \cite{korthauer18}.
+In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Supplementary Fig. 3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two step inspired by the Korthauer method for detecting regions of differential methylation \cite{korthauer18}.
 
 Given G-scores $y \in \mathbb{R}^J$ from group $g \in \left\{-0.5, +0.5 \right\}^J$ at genomic positions $x \in \mathbb{R}^J$ indexed by $j \in \{1 \ldots J\}$, the objective is to estimate the latent differences $f \in \mathbb{R}^J$ between the two groups, using the following novel model:
 \begin{align*}
@@ -158,8 +173,11 @@ Given the fitted model, differential regions were detected using an approach ins
 
 \subsection{Phylogenetic analysis}
 
-Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as exclusive to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
+Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as specific to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
 
+\subsection{Matched-pairs metastasis-primary analysis}
+
+High-level amplifications and homozygous deletions were first called on all samples based on primary thresholds (total copy-number $> 8$ for amplification; total copy-number $< 0.5$ for deletion). Each amplified or deleted gene was reassessed using secondary thresholds (total copy-number $> 6$ for amplification; total copy-number $< 0.6$ for deletion) on samples from patients with at least one sample meeting the primary threshold. This reassessment helps avoid miscalling events that are shared among multiple samples from the same patient. Differences in absolute frequencies of events between groups were assessed using Poisson regression under a quasi-Poisson model to allow for over dispersion, followed by hypothesis testing with the Wald test. Differences in relative frequencies of events were tested using Fisher's exact test.
 
 \subsection{Patient-derived tumor xenograft model}
 
