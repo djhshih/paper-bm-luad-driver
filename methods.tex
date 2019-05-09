@@ -108,7 +108,7 @@ select * from snp146Common
 
 The allele-specific read counts were then used to infer allele-specific copy-ratios as previously described \cite{brastianos15}, serving as input into ABSOLUTE (v1.4) \cite{carter12}, which jointly estimated the fraction of cancer cells, cancer ploidy, and absolute allelic copy-numbers across the genome.
 
-At each locus $i$, total copy-number $s_i$ was estimated by rescaling the copy-ratio $r_i$ by estimated cancer purity $\alpha$ and ploidy $\tau$:
+At each locus $i$, total copy-number $s_i$ was estimated by rescaling the copy-ratio $r_i$ by estimates of cancer purity $\alpha$ and ploidy $\tau$:
 $$
 s_i = \tau r_i + \frac {2 (1 - \alpha)}{\alpha} (r_i - 1)
 $$
@@ -117,11 +117,11 @@ $$
 r_i = \frac{ s_i \alpha + 2 (1 - \alpha) }{ \tau \alpha + 2 (1 - \alpha) }
 $$
 
-Loci with rescaled total copy-number $s_i > 8$ are considered to have undergone high-level amplification, and loci with $s_i < 0.5$ have homozygous deletion.
+Loci with rescaled total copy-number $s_i > 8$ are considered regions of high-level amplification, and loci with $s_i < 0.5$ are considered regions of homozygous deletion.
 
 Differences in detection of copy-number events on fresh-frozen vs. FFPE specimens were assessed in Supplementary Fig. 9.
 
-Recurrently amplified genes are defined as amplifications detected in $\ge 2$ unique patients, after samples with amplification frequencies in the 95\% quantile excluded from consideration. Recurrently deleted genes are defined similarly.
+Recurrently amplified genes are defined as genes that are amplified in $\ge 2$ unique patients, after samples with amplification frequencies greater than the 95\% quantile have been excluded from consideration. Due to co-amplifications, nearby genes may have the same copy-number profile across samples. To correct for this effect, we collapsed each such group of genes having identical copy-number profiles across samples to a representative gene. Recurrently deleted genes are defined similarly.
 
 \subsection{Mutation driver analysis}
 
@@ -170,14 +170,13 @@ Given the fitted model, differential regions were detected using an approach ins
 \item Control for Bayesian false discovery rate using the posterior probability of each region using the Muller-Parmigiani-Rice method \cite{muller06}.
 \end{enumerate}
 
-
 \subsection{Phylogenetic analysis}
 
 Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as specific to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
 
 \subsection{Matched-pairs metastasis-primary analysis}
 
-High-level amplifications and homozygous deletions were first called on all samples based on primary thresholds (total copy-number $> 8$ for amplification; total copy-number $< 0.5$ for deletion). Each amplified or deleted gene was reassessed using secondary thresholds (total copy-number $> 6$ for amplification; total copy-number $< 0.6$ for deletion) on samples from patients with at least one sample meeting the primary threshold. This reassessment helps avoid miscalling events that are shared among multiple samples from the same patient. Differences in absolute frequencies of events between groups were assessed using Poisson regression under a quasi-Poisson model to allow for over dispersion, followed by hypothesis testing with the Wald test. Differences in relative frequencies of events were tested using Fisher's exact test.
+High-level amplifications and homozygous deletions were first called on all samples based on primary thresholds (total copy-number $> 8$ for amplification; total copy-number $< 0.5$ for deletion). Each amplified or deleted gene was reassessed using secondary thresholds (total copy-number $> 6$ for amplification; total copy-number $< 0.6$ for deletion) on samples from patients with at least one sample meeting the primary threshold. This reassessment helps avoid miscalling events that are shared among multiple samples from the same patient. Differences in absolute frequencies of events between groups were assessed using Poisson regression under a quasi-Poisson model to allow for over-dispersion, followed by hypothesis testing with the Wald test. Differences in relative frequencies of events were tested using Fisher's exact test.
 
 \subsection{Patient-derived tumor xenograft model}
 
@@ -213,7 +212,7 @@ Imaging was performed at 7--10 day intervals after tumor implantation. Mice were
 
 \subsection{Statistical analysis}
 
-All statistical analyses were conducted in the R environment (v3.2.3). Weighted logistic regression for the comparison of mutation frequencies was performed using the \code{glm} function with the quasibinomial model family, logistic link function, and coarsened exact matching weights as input weights in order to control for confounding covariates. Confidence or credible intervals are at the 80\% level, unless stated otherwise. Results with $p < 0.05$ are considered statistically significant. Adjusted $p$ values (also denoted as $q$ values) control for multiple hypothesis testing at the indicated false discovery rates. Co-mutation plots were generated using \code{ComplexHeatmap} (v1.14) \cite{gu16} package on Bioconductor. Power analysis was conducted using \code{pwr} (v1.2) and\code{powerMediation} (v0.2) R packages. Markov chain Monte Carlo sampling was performed using \code{rstan} (v2.17) \cite{stan}. Other statistical analyses have been described above.
+All statistical analyses were conducted in the R environment (v3.2.3). Weighted logistic regression for the comparison of mutation frequencies was performed using the \code{glm} function with the quasibinomial model family, logistic link function, and coarsened exact matching weights as input weights in order to control for confounding covariates. Confidence or credible intervals are at the 80\% level, unless stated otherwise. Results with $p < 0.05$ are considered statistically significant. Adjusted $p$ values (also denoted as $q$ values) control for multiple hypothesis testing at the indicated false discovery rates. Co-mutation plots were generated using \code{ComplexHeatmap} (v1.14) \cite{gu16} package on Bioconductor. Power analysis was conducted using \code{pwr} (v1.2) and \code{powerMediation} (v0.2) R packages. Markov chain Monte Carlo sampling was performed using \code{rstan} (v2.17) \cite{stan}. Other statistical analyses have been described above.
 
 \begin{flushleft}
 	\bibliography{bm-luad-driver}
