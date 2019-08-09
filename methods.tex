@@ -38,7 +38,11 @@ We identified 73 patients with brain metastases originating from a primary lung 
 
 We identified 503 unique patients with primary lung adenocarcinoma tumor sample and matched normal sample that were sequenced at the Broad Institute as part of The Cancer Genome Atlas (TCGA) project \cite{tcga-luad14}. This control cohort is referred to as ``TCGA-LUAD''. These patients were matched to BM-LUAD cohort using the coarsened exact matching method \cite{iacus12}, as implemented in the \code{Matchit} R package (v3.0) \cite{ho11}. The covariates being matched between the case and control cohorts including ancestry, sex, and smoking exposure, all of which have previously been associated with differences in EGFR mutation frequency \cite{heon12,takamochi13,midha15,soh15,zhang16,tseng17} and may conceivably confound estimation of driver mutation frequencies. A total of 464 patients had non-zero matching weights.
 
-Although brain metastasis follow-up was not available in TCGA-LUAD, the incidence of brain metastasis in control was estimated to be 30\% (credible interval 10--61\%) using a mixed-effect meta-analysis binomial regression accounting for immunohistological subtype, TNM stage, \emph{EGFR} mutation status, race, smoking status, gender, and age under an errors-in-variables model to allow for missing or uncertain data. Taking into consideration this event incidence in the control cohort, this study has 89\% power to detect a significant difference in mutation frequencies between the case ($n_1 = 73$) and control cohorts ($n_0 = 464$) for mutations that occur in $\ge 20$\% of cases and $\le 1$\% in true controls with zero event incidence. Further, this study has 53\% power to detect frequency differences for mutations occurring in $\ge 10$\% of cases.
+Although brain metastasis follow-up was not available in TCGA-LUAD, the incidence of brain metastasis in control was estimated to be 30\% (credible interval 10--61\%) using a mixed-effect meta-analysis binomial regression accounting for immunohistological subtype, TNM stage, \emph{EGFR} mutation status, race, smoking status, gender, and age under an errors-in-variables model to allow for missing or uncertain data. Taking into consideration this event incidence in the control cohort, this study has 94\% power to detect a significant increase in mutation frequencies between the case ($n_1 = 73$) and control cohorts ($n_0 = 464$) for mutations that occur in $\ge 20$\% of cases and $\le 1$\% in true controls with zero event incidence. Further, this study has 65\% power to detect frequency increases for mutations occurring in $\ge 10$\% of cases (Supplementary Fig. 5).
+
+\subsection{Power analysis}
+
+Under the case-control design, power was calculated for testing an increase in mutation frequency among patients in the case cohort compared to patients in the control cohort, using the \code{pwr} (v1.2) R package. Under the matched-pairs primary-metastasis design, power was calculated for Poisson regression comparing absolute frequencies of alterations occurring on the phylogenetic branch of brain metastasis for driver vs. non-driver genes, using the \code{powerMediation} (v0.2) R package. Observations were assumed to be independent and identically distributed. Significance level was set to 0.05. Other parameters were either estimated from available data or set to a range of possible values. 
 
 \subsection{Sample preparation}
 
@@ -56,7 +60,7 @@ All data have been deposited in dbGaP with accession number phs000730.v1.p1.
 
 \subsection{Genetic ancestry inference}
 
-The genetic ancestry of each patient was inferred by analyzing germline genotypes at common autosomal SNP sites (minor allele frequency $\ge 0.01$ in any genetic population) reported in the Exome Aggregation Consortium (ExAC) \cite{exac}. The germline SNP genotypes were extracted from the output of MuTect, excluding flagged artifacts. Using the germline genotype, the sample was classified into one of seven ExAC genetic ancestries (AFR, Afrian or African American; AMR, Latino; EAS, East Asian; FIN, Finnish; NFE, Non-Finnish European; SAS, South Asian; OTH, Other) using a Bayesian classifier parameterized by the genotype frequencies of each ExAC population.
+The genetic ancestry of each patient was inferred by analyzing germline genotypes at common autosomal SNP sites (minor allele frequency $\ge 0.01$ in any genetic population) reported in the Exome Aggregation Consortium (ExAC) \cite{exac}. The germline SNP genotypes were extracted from the output of MuTect, excluding flagged artifacts. Using the germline genotype, the sample was classified into one of seven ExAC genetic ancestries (AFR, African or African American; AMR, Latino; EAS, East Asian; FIN, Finnish; NFE, Non-Finnish European; SAS, South Asian; OTH, Other) using a Bayesian classifier parameterized by the genotype frequencies of each ExAC population.
 
 Given the genotype vector $x \in \{ \text{AA}, \text{AB}, \text{BB} \}^J$, the genetic ancestry $y$ of an individual is predicted by
 $$
@@ -93,7 +97,7 @@ The resulting variants were annotated using Oncotator \cite{oncotator} as previo
 
 \subsection{Copy-number analysis}
 
-To obtain raw copy-number estimates across the genome of each sample, the number of read-pairs mapping to each exome target region (padded by 250 bp) were extracted from the BAM file. Next, the raw estimates were normalized against coverage obtained from a panel of diploid normal samples. The resulting total copy-ratio profiles were then segmented using the circular binary segmentation algorithm \cite{olshen04}. Subsequently, allele-specific copy-number was estimated by examining read counts of alternative and reference alleles at germline heterzygous SNP sites that were identified by MuTect \cite{cibulskis13} and restricted to those reported in UCSC Genome Browser table \code{snp146Common}, subject to:
+To obtain raw copy-number estimates across the genome of each sample, the number of read-pairs mapping to each exome target region (padded by 250 bp) were extracted from the BAM file. Next, the raw estimates were normalized against coverage obtained from a panel of diploid normal samples. The resulting total copy-ratio profiles were then segmented using the circular binary segmentation algorithm \cite{olshen04}. Subsequently, allele-specific copy-number was estimated by examining read counts of alternative and reference alleles at germline heterozygous SNP sites that were identified by MuTect \cite{cibulskis13} and restricted to those reported in UCSC Genome Browser table \code{snp146Common}, subject to:
 
 \begin{verbatim}
 select * from snp146Common
@@ -108,20 +112,20 @@ select * from snp146Common
 
 The allele-specific read counts were then used to infer allele-specific copy-ratios as previously described \cite{brastianos15}, serving as input into ABSOLUTE (v1.4) \cite{carter12}, which jointly estimated the fraction of cancer cells, cancer ploidy, and absolute allelic copy-numbers across the genome.
 
-At each locus $i$, total copy-number $s_i$ was estimated by rescaling the copy-ratio $r_i$ by estimates of cancer purity $\alpha$ and ploidy $\tau$:
+At each locus $j$, total copy-number $s_j$ was estimated by rescaling the copy-ratio $r_j$ by estimates of cancer purity $\alpha$ and ploidy $\tau$:
 $$
-s_i = \tau r_i + \frac {2 (1 - \alpha)}{\alpha} (r_i - 1)
+s_j = \tau r_j + \frac {2 (1 - \alpha)}{\alpha} (r_j - 1)
 $$
 which is a simple rearrangement of the definition of copy-ratio \cite{carter12},
 $$
-r_i = \frac{ s_i \alpha + 2 (1 - \alpha) }{ \tau \alpha + 2 (1 - \alpha) }
+r_j = \frac{ s_j \alpha + 2 (1 - \alpha) }{ \tau \alpha + 2 (1 - \alpha) }
 $$
 
-Loci with rescaled total copy-number $s_i > 8$ are considered regions of high-level amplification, and loci with $s_i < 0.5$ are considered regions of homozygous deletion.
+Loci with rescaled total copy-number $s_j > 8$ are considered regions of high-level amplification, and loci with $s_j < 0.5$ are considered regions of homozygous deletion.
 
 Differences in detection of copy-number events on fresh-frozen vs. FFPE specimens were assessed in Supplementary Fig. 9.
 
-Recurrently amplified genes are defined as genes that are amplified in $\ge 2$ unique patients, after samples with amplification frequencies greater than the 95\% quantile have been excluded from consideration. Due to co-amplifications, nearby genes may have the same copy-number profile across samples. To correct for this effect, we collapsed each such group of genes having identical copy-number profiles across samples to a representative gene. Recurrently deleted genes are defined similarly.
+Recurrently amplified genes are defined as genes that are amplified in $\ge 2$ unique patients, after samples with amplification frequencies greater than the 95\% quantile have been excluded from consideration. Due to co-amplifications, nearby genes may have the same copy-number profile across samples. To correct for this effect, each group of genes having identical copy-number profiles across samples (e.g. determined by zero pairwise Euclidean distances) were collapsed to a representative gene. Recurrently deleted genes are defined similarly.
 
 \subsection{Mutation driver analysis}
 
@@ -129,7 +133,7 @@ MutSig2CV \cite{lawrence13} and dNdScv \cite{martincorena17} were used to analyz
 
 \subsection{Copy-number driver analysis}
 
-In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Supplementary Fig. 3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two step inspired by the Korthauer method for detecting regions of differential methylation \cite{korthauer18}.
+In order to identify brain metastatic drivers, we performed a case-control analysis on the frequencies of copy-number aberrations (Supplementary Fig. 3). Total copy-number segments produced by ABSOLUTE (v1.4) \cite{carter12} from the case and control cohorts were independently analyzed by GISTIC2 \cite{mermel11}. To account for confounding covariates, the segment profiles of control samples were multiplied by the matching weights (see ``Control cohort and matching''). GISTIC2 produced a G-score amplification profile and a deletion profile for each cohort. The amplifications and deletion profiles were independently analyzed using a Gaussian Process Latent Difference model, in order to identify regions where G-scores are greater in the case cohort than in the control. Subsequently, differential regions were identified at prescribed false discovery rate levels using a two-step procedure inspired by the Korthauer method for detecting regions of differential methylation \cite{korthauer18}.
 
 Given G-scores $y \in \mathbb{R}^J$ from group $g \in \left\{-0.5, +0.5 \right\}^J$ at genomic positions $x \in \mathbb{R}^J$ indexed by $j \in \{1 \ldots J\}$, the objective is to estimate the latent differences $f \in \mathbb{R}^J$ between the two groups, using the following novel model:
 \begin{align*}
@@ -159,7 +163,7 @@ $$
 \hat{V}^{-1} = - \nabla \nabla \, \text{ln} \, P \left(f \mid y, \hat{\mu}, \hat{\sigma}^2, \Sigma \right) \; \rvert_{f = \hat{f}}
 $$
 
-Given the fitted model, differential regions were detected using an approach inspired by the Korthauer two-step procedure \cite{korthauer18} to control for region-level false discovery rate. Formally, the objective is to delineate all regions with positions $[l, k]$ such that $\bar{f}_{[l, k]} > 0$ with high probability:
+Given the fitted model, differential regions were detected using a two-step procedure to control for region-level false discovery rate. Formally, the objective is to delineate all regions with positions $[l, k]$ such that $\bar{f}_{[l, k]} > 0$ with high probability:
 
 \begin{enumerate}
 \item Identify differential regions:
@@ -167,20 +171,20 @@ Given the fitted model, differential regions were detected using an approach ins
 	\item Identify candidate contiguous region $[l, k]$ s.t. $P \left( f_j > 0 \mid y \right) > 0.95 \quad \forall \; j \in [l, k]$.
 	\item Calculate the posterior probability $P \left( \bar{f}_{[l, k]} > 0 \mid y \right)$ for each candidate region.
 	\end{enumerate}
-\item Control for Bayesian false discovery rate using the posterior probability of each region using the Muller-Parmigiani-Rice method \cite{muller06}.
+\item Control for Bayesian false discovery rate using the posterior probability of each region using the M\"uller-Parmigiani-Rice method \cite{muller06}.
 \end{enumerate}
 
 \subsection{Phylogenetic analysis}
 
 Phylogenetic analysis was performed as previously described \cite{brastianos15}. For patients with multiple sequenced tumor samples, we borrowed statistical evidence across tumor samples in order to improve sensitivity of variant detection. At each variant locus called in any of the matched samples from a patient, we re-examine the BAM file and count the number of reads supporting the alternative allele having base quality $\ge 20$ and mapping quality $\ge 5$. These alternative allele counts were taken in consideration during phylogenetic analysis in order to avoid miscalling a mutation as specific to one sample when it is in fact shared among multiple samples from the same patient \cite{brastianos15}.
 
-\subsection{Matched-pairs metastasis-primary analysis}
+\subsection{Matched-pairs primary-metastasis analysis}
 
-High-level amplifications and homozygous deletions were first called on all samples based on primary thresholds (total copy-number $> 8$ for amplification; total copy-number $< 0.5$ for deletion). Each amplified or deleted gene was reassessed using secondary thresholds (total copy-number $> 6$ for amplification; total copy-number $< 0.6$ for deletion) on samples from patients with at least one sample meeting the primary threshold. This reassessment helps avoid miscalling events that are shared among multiple samples from the same patient. Differences in absolute frequencies of events between groups were assessed using Poisson regression under a quasi-Poisson model to allow for over-dispersion, followed by hypothesis testing with the Wald test. Differences in relative frequencies of events were tested using Fisher's exact test.
+High-level amplifications and homozygous deletions were first called on all samples based on principal thresholds (total copy-number $> 8$ for amplification; total copy-number $< 0.5$ for deletion). Each amplified or deleted gene was reassessed using relaxed thresholds (total copy-number $> 6$ for amplification; total copy-number $< 0.6$ for deletion) on samples from patients with at least one sample meeting the principal threshold. This reassessment helps avoid miscalling events that are shared among multiple samples from the same patient. Differences in absolute frequencies of events between groups were assessed using Poisson regression under a quasi-Poisson model to allow for over-dispersion, followed by hypothesis testing with the Wald test. Differences in relative frequencies of events were tested using Fisher's exact test.
 
 \subsection{Patient-derived tumor xenograft model}
 
-The tumor cell culture LN-001 was derived from tissue obtained from a patient with lung adenocarcinoma who underwent surgical resection of brain metastasis. Written informed consent was provided by the patient and approved by the Institutional Review Board. The tissue was collected under sterile conditions, minced with a scalpel, dissociated with Brain Tumor Dissociation Kit (Miltenyi Biotec, Auburn, CA) according to manufacturer’s instructions. Cells were cultured in Neurobasal medium (Invitrogen, Carlsbad, CA) supplemented with 1x B-27 (Invitrogen), 0.5x N2 (Invitrogen), heparin (2 {\textmu}g/mL; Sigma-Aldrich, St.\ Louis, MO), L-glutamine (3 mM; Invitrogen), 1x antibiotic/antimycotic (Invitrogen), epidermal growth factor (20 ng/mL; R\&D Systems, Minneapolis, MN), fibroblast growth factor 2 (20 ng/mL; Peprotech, Rocky Hill, NJ) for 10 days, and then grown in Dulbecco's Modified Eagle's Medium (Invitrogen) supplemented with 10\% fetal bovine serum (Invitrogen) and 1x antibiotic/antimycotic. LN-001 cells were engineered to express Firefly luciferase and mCherry (FmC) by transduction with LV-pico2-Fluc-mCherry (LV-FmC), a generous gift from Khalid Shah (Brigham and Women’s Hospital, Boston, MA) and Andrew Kung (Dana-Farber Cancer Institute, Boston, MA). Mouse brain sections were stained with antibody against human keratin (\#4546S; Cell Signaling Technology, Danvers, MA).
+The tumor cell culture LN-001 was derived from tissue obtained from a patient with lung adenocarcinoma who underwent surgical resection of brain metastasis. Written informed consent was provided by the patient and approved by the Institutional Review Board. The tissue was collected under sterile conditions, minced with a scalpel, dissociated with Brain Tumor Dissociation Kit (Miltenyi Biotec, Auburn, CA) according to manufacturer's instructions. Cells were cultured in Neurobasal medium (Invitrogen, Carlsbad, CA) supplemented with 1x B-27 (Invitrogen), 0.5x N2 (Invitrogen), heparin (2 {\textmu}g/mL; Sigma-Aldrich, St.\ Louis, MO), L-glutamine (3 mM; Invitrogen), 1x antibiotic/antimycotic (Invitrogen), epidermal growth factor (20 ng/mL; R\&D Systems, Minneapolis, MN), fibroblast growth factor 2 (20 ng/mL; Peprotech, Rocky Hill, NJ) for 10 days, and then grown in Dulbecco's Modified Eagle's Medium (Invitrogen) supplemented with 10\% fetal bovine serum (Invitrogen) and 1x antibiotic/antimycotic. LN-001 cells were engineered to express Firefly luciferase and mCherry (FmC) by transduction with LV-pico2-Fluc-mCherry (LV-FmC), a generous gift from Khalid Shah (Brigham and Women’s Hospital, Boston, MA) and Andrew Kung (Dana-Farber Cancer Institute, Boston, MA). Mouse brain sections were stained with antibody against human keratin (\#4546S; Cell Signaling Technology, Danvers, MA).
 
 \subsection{Lentiviral transduction}
 
@@ -212,7 +216,7 @@ Imaging was performed at 7--10 day intervals after tumor implantation. Mice were
 
 \subsection{Statistical analysis}
 
-All statistical analyses were conducted in the R environment (v3.2.3). Weighted logistic regression for the comparison of mutation frequencies was performed using the \code{glm} function with the quasibinomial model family, logistic link function, and coarsened exact matching weights as input weights in order to control for confounding covariates. Confidence or credible intervals are at the 80\% level, unless stated otherwise. Results with $p < 0.05$ are considered statistically significant. Adjusted $p$ values (also denoted as $q$ values) control for multiple hypothesis testing at the indicated false discovery rates. Co-mutation plots were generated using \code{ComplexHeatmap} (v1.14) \cite{gu16} package on Bioconductor. Power analysis was conducted using \code{pwr} (v1.2) and \code{powerMediation} (v0.2) R packages. Markov chain Monte Carlo sampling was performed using \code{rstan} (v2.17) \cite{stan}. Other statistical analyses have been described above.
+All statistical analyses were conducted in the R environment (v3.2.3). Weighted logistic regression for the comparison of mutation frequencies was performed using the \code{glm} function with the quasibinomial model family, logistic link function, and coarsened exact matching weights as input weights in order to control for confounding covariates. Confidence or credible intervals are at the 80\% level, unless stated otherwise. Results with $p < 0.05$ are considered statistically significant. Adjusted $p$ values (also denoted as $q$ values) control for multiple hypothesis testing at the indicated false discovery rates. Co-mutation plots were generated using \code{ComplexHeatmap} (v1.14) \cite{gu16} package on Bioconductor. Markov chain Monte Carlo sampling was performed using \code{rstan} (v2.17) \cite{stan}. Other statistical analyses have been described above.
 
 \begin{flushleft}
 	\bibliography{bm-luad-driver}
